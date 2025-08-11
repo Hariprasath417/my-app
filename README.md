@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Crowd Management System
 
-## Getting Started
+Full-stack application for real-time crowd density monitoring at events and venues.
 
-First, run the development server:
+## Features
+- Live crowd density heatmap (color-coded)
+- Search events/locations
+- Animated alerts for high-density areas
+- Smooth zoom transitions on map
+- Real-time updates via WebSockets
+
+## Tech Stack
+- Frontend: React, Vite, React-Leaflet, Leaflet.heat, Socket.IO Client
+- Backend: Node.js, Express, Socket.IO, MongoDB (Mongoose)
+
+## Quick Start
+
+### 1) Prerequisites
+- Node.js 18+
+- MongoDB running locally or via Docker
+
+To run MongoDB via Docker:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker run -d --name mongo -p 27017:27017 mongo:6
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2) Install dependencies
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# In server
+cd server
+npm install
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# In client
+cd ../client
+npm install
+```
 
-## Learn More
+### 3) Configure environment
 
-To learn more about Next.js, take a look at the following resources:
+- Server: copy `.env.example` to `.env` (optional, defaults work for local MongoDB)
+- Client: copy `.env.example` to `.env.local` (optional)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4) Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open two terminals:
 
-## Deploy on Vercel
+```bash
+# Terminal 1 - backend
+cd server
+npm run dev
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Terminal 2 - frontend
+cd client
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Backend runs at `http://localhost:4000`
+- Frontend runs at `http://localhost:5173`
+
+### API Notes
+- `GET /api/events` list events
+- `GET /api/events/:id` get event
+- `POST /api/events` create event
+- `POST /api/events/:id/areas/:areaId/count` update an area count (emits updates)
+- `GET /api/search?q=` search events
+
+### Seeding and Simulation
+On first start, the server seeds a sample event and starts a simulation loop that updates area densities every 3 seconds and emits alerts when density exceeds 80%.
+
+## Production
+- Build frontend: `cd client && npm run build`
+- Serve frontend with a static host or via a reverse proxy to the API. The API is stateless and can be containerized.
